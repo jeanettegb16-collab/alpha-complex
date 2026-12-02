@@ -1,0 +1,12 @@
+# Core engine
+numpy>=1.25
+daqp>=0.5.0
+
+# GUI framework
+PySide6>=6.12.0
+
+# Visualization
+matplotlib>=3.9.0
+
+# Optional but recommended
+scipy>=1.13.0

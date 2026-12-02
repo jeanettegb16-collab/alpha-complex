@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.spec
+
+# Virtual environments
+venv/
+env/
+.env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# PyInstaller build artifacts (keep portable build SCRIPT, not outputs)
+build/
+dist/AlphaComplexExplorer/
+
+# Temporary / cache files
+*.tmp
+*.bak
+*.log
+
+# Jupyter / IPython
+.ipynb_checkpoints/
+
+# Coverage / test artifacts
+.coverage
+htmlcov/
+.pytest_cache/
+
+# AiderDesk internal state
+.aider-desk/
+.aider.input.history
+
+# Data that can be regenerated (screenshots are kept for docs)
+# but build outputs are excluded
