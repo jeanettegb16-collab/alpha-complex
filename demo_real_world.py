@@ -231,70 +231,24 @@ def compute_persistence(simplices, weights):
                 mask |= (1 << j)
         return mask
 
-    # Build boundary columns
-    cols = [boundary_int(filtration[j][2]) for j in range(n)]
-
-    # Reduce: low_of_row[row] = the reduced column (as int) whose low is row
-    low_of_row = {}
-
+    # A zero reduced column creates a class. A nonzero column kills
+    # the class at its pivot and cannot itself start another interval.
+    creators = []
+    low_of_row = {}  # pivot -> (death index, reduced column)
     for j in range(n):
-        col = cols[j]
+        col = boundary_int(filtration[j][2])
         while col:
-            l = col.bit_length() - 1  # highest set bit = low(j)
-            if l in low_of_row:
-                col ^= low_of_row[l]
-            else:
+            pivot = col.bit_length() - 1
+            if pivot not in low_of_row:
+                low_of_row[pivot] = (j, col)
                 break
-        if col:
-            l = col.bit_length() - 1
-            low_of_row[l] = col
+            col ^= low_of_row[pivot][1]
+        else:
+            creators.append(j)
 
-    # Collect intervals
-    paired_creators = set(low_of_row.keys())
     intervals = {0: [], 1: []}
-
-    # Positive simplices (unpaired creators)
-    for i in range(n):
-        if i not in paired_creators:
-            birth_w, dim_i, _ = filtration[i]
-            birth_r = np.sqrt(max(birth_w, 0.0))
-            if dim_i in intervals:
-                intervals[dim_i].append((birth_r, float('inf')))
-
-    # Negative simplices (death of a creator)
-    for creator, col_int in low_of_row.items():
-        j = creator  # column that has low = creator dies at row j? No.
-        # In our reduction: low_of_row[l] is the column whose low=l.
-        # The creator is simplex l, and it is killed by the column that has low=l.
-        # But we need the death index. Wait: in standard reduction,
-        # column j is reduced; if low(j) = i, then simplex j kills the class created by i.
-        # Our loop stores low_of_row[i] = final_col for the j that had low=i.
-        # We lost j. So we need to track j -> low during reduction.
-        pass  # Need to rebuild with mapping
-
-    # Actually re-do but track death index correctly:
-    # Rebuild low_of_row as row -> (death_index, column_int)
-    # Reset
-    low_of_row = {}  # row -> (death_index, col_int)
-
-    for j in range(n):
-        col = cols[j]
-        while col:
-            l = col.bit_length() - 1
-            if l in low_of_row:
-                col ^= low_of_row[l][1]
-            else:
-                break
-        if col:
-            l = col.bit_length() - 1
-            low_of_row[l] = (j, col)
-
-    paired_creators = set(low_of_row.keys())
-    intervals = {0: [], 1: []}
-
-    # Positive simplices
-    for i in range(n):
-        if i not in paired_creators:
+    for i in creators:
+        if i not in low_of_row:
             birth_w, dim_i, _ = filtration[i]
             birth_r = np.sqrt(max(birth_w, 0.0))
             if dim_i in intervals:
