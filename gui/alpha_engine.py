@@ -114,6 +114,8 @@ class AlphaEngine:
 
         for j, (w_j, dim_j, sigma_j) in enumerate(filtration):
             if dim_j == 0:
+                # Each vertex starts a component, including the one that survives.
+                positive.add(j)
                 continue
             col = set()
             for k in range(len(sigma_j)):
@@ -138,6 +140,8 @@ class AlphaEngine:
         paired_creators = {i for i, _, _ in pairs}
 
         for i, j, dim in pairs:
+            if dim not in intervals:
+                continue
             birth = np.sqrt(max(filtration[i][0], 0.0))
             death = np.sqrt(max(filtration[j][0], 0.0))
             intervals[dim].append((birth, death))
@@ -145,6 +149,8 @@ class AlphaEngine:
         for j in positive:
             if j not in paired_creators:
                 w_j, dim_j, _ = filtration[j]
+                if dim_j not in intervals:
+                    continue
                 birth = np.sqrt(max(w_j, 0.0))
                 intervals[dim_j].append((birth, float("inf")))
 
